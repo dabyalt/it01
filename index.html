@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>DabyRev</title>
+<meta name="description" content="DabyRev is a customizable flashcard drill. Load a package of decks, practice with multiple choice, typing, drills and weak-spot tracking.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<h1>DabyRev <button class="reset" id="edbtn" style="display:none" title="Shortcut: Ctrl+X">Edit deck (Ctrl+X)</button></h1>
+
+<div id="pick" class="card">
+<div style="font-weight:700;font-size:1.1rem">Load a Package</div>
+<div id="saved"></div>
+<div class="sub" style="margin-top:12px">Paste a package or deck data string, or a full DabyRev link:</div>
+<textarea id="paste" class="inp" rows="3" style="font-size:.85rem" placeholder="p1.…"></textarea>
+<div class="msg bad" id="perr" style="min-height:0"></div>
+<button class="btn" id="pload">Load</button>
+<button class="btn alt" id="pnew">Create a new deck</button>
+<button class="btn alt" id="ppk">Create a package</button>
+</div>
+
+<div id="load" class="card" style="display:none"><div class="spin"></div><div id="ltxt" style="text-align:center;font-weight:600"></div></div>
+
+<div id="pkg" class="card" style="display:none">
+<div id="pkn" style="font-weight:700;font-size:1.1rem"></div>
+<div class="sub" id="pkd"></div>
+<div id="pkl"></div>
+<div class="msg bad" id="pkerr" style="min-height:0"></div>
+<button class="btn alt" id="pkback"><- Load another package</button>
+<button class="reset" id="pkwipe" style="margin-top:14px">Reset progress for this package</button>
+</div>
+
+<div id="pb" class="card" style="display:none">
+<div style="font-weight:700;font-size:1.1rem;margin-bottom:6px">Create a package</div>
+<label class="f">Package name<input type="text" id="pbname" maxlength="40"></label>
+<label class="f">Description<input type="text" id="pbdesc" maxlength="200"></label>
+<div class="sub" style="margin-top:10px">Decks in this package:</div>
+<div id="pblist"></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+<button class="btn alt" style="width:auto;margin:0;padding:8px 14px" id="pbadd">+ New deck</button>
+<button class="btn alt" style="width:auto;margin:0;padding:8px 14px" id="pbpaste">+ Paste a string</button>
+</div>
+<div id="pbpastebox" style="display:none;margin-top:8px">
+<textarea id="pbpastein" class="inp" rows="2" style="font-size:.8rem" spellcheck="false" placeholder="Deck or package string"></textarea>
+<button class="btn alt" style="width:auto;margin:0;padding:8px 14px;margin-top:6px" id="pbpasteadd">Add</button>
+</div>
+<div class="msg" id="pbmsg" style="min-height:0;margin-top:8px"></div>
+<button class="btn" id="pbgo">Build package string</button>
+<textarea id="pbout" class="inp" rows="4" readonly style="font-size:.75rem;margin-top:8px" placeholder="Your package string shows here"></textarea>
+<button class="btn alt" id="pbcopy">Copy</button>
+<button class="btn alt" id="pblink">Copy link</button>
+<button class="btn alt" id="pbopen">Open it</button>
+<button class="btn alt" id="pbback"><- Back</button>
+</div>
+
+<div id="ask" class="card" style="display:none">
+<div style="font-weight:700;font-size:1.1rem;margin-bottom:6px">Do the recommended order practice?</div>
+<div class="sub" id="asksub"></div>
+<button class="btn" id="gy">Yes, guide me</button>
+<button class="btn alt" id="gn">No, free practice</button>
+</div>
+
+<div id="resume" class="card" style="display:none">
+<div style="font-weight:700;font-size:1.1rem;margin-bottom:6px">Load your saved progress?</div>
+<div class="sub" id="rsub"></div>
+<button class="btn" id="rkeep">Yes, continue</button>
+<button class="btn alt" id="rnew">No, start fresh</button>
+</div>
+
+<div id="app" style="display:none">
+<div id="appgrid"><div id="colL">
+<div class="card" id="guide" style="display:none;margin-bottom:12px"></div>
+<div class="modes" id="modes"></div>
+<div class="set"><span id="needwrap">Switch to typing after <select id="need"><option>2</option><option>3</option><option>4</option></select> first-try answers in a row</span></div>
+<div class="chips">
+<div class="chip"><b id="c1">0</b><span>1st try</span></div><div class="chip"><b id="c2">0</b><span>2nd try</span></div><div class="chip"><b id="c3">0</b><span>Missed</span></div><div class="chip"><b id="c4">0</b><span>Typed ✓</span></div><div class="chip"><b id="c5">0</b><span>Typed ✗</span></div>
+</div>
+<div class="card">
+<div class="top"><div class="label" id="label"></div><div class="badge" id="badge"></div></div>
+<div class="prompt" id="prompt"></div>
+<div class="prog" id="prog"></div>
+<div class="prog" id="timer" style="font-weight:600"></div>
+<div class="opts" id="opts"></div>
+<div class="msg" id="msg"></div>
+<button class="btn" id="next" hidden>Next -></button>
+<button class="reset" id="recapbtn" style="margin-top:14px">Drill Weakest</button>
+</div>
+</div><div id="colR">
+<h2 id="h2">Weakest Topics:</h2>
+<p class="sub">Statistics for this exercise are listed here, sorted from most personal difficulty to least personal difficulty. Weak and slow topics will appear more often. (R) means you’ve gotten the written portion of this topic wrong, and you will see it as a multiple choice question once more.</p>
+<div class="scroll"><table id="stats"></table></div>
+<div class="rrow"><button class="reset" id="reset">Reset progress</button><button class="reset" id="swap">Switch deck</button></div>
+</div></div>
+</div>
+</main>
+
+<div id="edshade"></div>
+<div id="ed"><div class="edbox">
+<div class="edtop"><span>Deck editor</span><button class="reset" id="e-x2">✕</button></div>
+<div class="edmain">
+<div class="edl">
+<div class="pvh"><span><b>Preview</b></span><span><label><input type="checkbox" id="pvg"> Recommended order</label> <button class="reset" id="pvm" title="Preview as a desktop or phone screen">Desktop</button> <button class="reset" id="pvre">Restart</button></span></div>
+<div id="pvwrap"><iframe id="pvf" title="Live preview"></iframe><div id="pvmsg">Add at least one item to see the preview.</div></div>
+</div>
+<div class="edr">
+<div class="tabs" id="etabs"><button data-t="items">Items</button><button data-t="ex">Exercises</button><button data-t="set">Metadata</button><button data-t="share">Share</button></div>
+<div class="edpane" id="epane"></div>
+</div>
+</div>
+<div class="edfoot"><button class="btn" id="e-apply">Apply &amp; close</button><button class="btn alt" id="e-save">Save to this device</button><button class="btn alt" id="e-x">Cancel</button><span class="sub" id="e-msg" style="margin:0"></span></div>
+</div></div>
+
+<script src="app.js"></script>
+</body>
+</html>
